@@ -370,11 +370,12 @@ window.__ModuleLoader__.load({
           'div',
           {
             style: {
+              display: 'flex',
+              justifyContent: 'center',
               border: '1px solid var(--dsw-alias-border-l1, #333)',
               borderRadius: 12,
               overflow: 'hidden',
-              background:
-                'repeating-conic-gradient(#1a1a1a 0% 25%, #222 0% 50%) 50% / 24px 24px',
+              background: '#000',
             },
           },
           h('canvas', {
@@ -385,8 +386,10 @@ window.__ModuleLoader__.load({
             onPointerUp,
             onPointerCancel,
             style: {
-              width: '100%',
+              width: 'auto',
               height: 'auto',
+              maxWidth: '100%',
+              maxHeight: 'calc(100dvh - 190px)',
               display: 'block',
               touchAction: 'none',
               userSelect: 'none',
