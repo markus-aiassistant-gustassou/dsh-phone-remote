@@ -1,0 +1,5 @@
+# A linha que este bundle instala. O host lê o serial do ADB em tempo de execução.
+- insert:
+    - id: phone-remote
+      name: '@local/dsh-phone-remote'
+      config: {}

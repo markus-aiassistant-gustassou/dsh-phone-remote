@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Phone remote",
+    "description": "Mirror the Moto G52 screen inside DSH and control it by ADB: tap, swipe, type, back, home and enter.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Celular remoto",
+    "description": "Espelha a tela do Moto G52 dentro do DSH e controla por ADB: toque, arrasto, texto, voltar, início e enter.",
+    "detail": "docs/DETAIL.md"
+  }
+}
