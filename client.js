@@ -28,6 +28,9 @@ window.__ModuleLoader__.load({
       typeHere: 'Type here and send to the phone',
       secure: 'This screen blocks capture',
       tapSent: 'Tap sent',
+      remoteAccess: 'Remote access',
+      remoteOff: 'Remote access is off',
+      enableToView: 'Turn on remote access to view and control the device.',
       error: 'Error',
     };
 
@@ -44,6 +47,9 @@ window.__ModuleLoader__.load({
       typeHere: 'Digite aqui e envie para o celular',
       secure: 'Esta tela bloqueia captura',
       tapSent: 'Toque enviado',
+      remoteAccess: 'Acesso remoto',
+      remoteOff: 'Acesso remoto desligado',
+      enableToView: 'Ligue o acesso remoto para ver e controlar o aparelho.',
       error: 'Erro',
     };
 
@@ -105,8 +111,30 @@ window.__ModuleLoader__.load({
       const [last, setLast] = React.useState(null);
       const [text, setText] = React.useState('');
       const [busy, setBusy] = React.useState(false);
+      const [enabled, setEnabled] = React.useState(null);
 
       React.useEffect(() => {
+        let cancelled = false;
+        fetch(endpoint('/state'), {
+          credentials: 'same-origin',
+          headers: { accept: 'application/json' },
+        })
+          .then((response) => response.json().catch(() => undefined))
+          .then((data) => {
+            if (!cancelled && data && typeof data.enabled === 'boolean') {
+              setEnabled(data.enabled);
+            }
+          })
+          .catch(() => {
+            if (!cancelled) setEnabled(true);
+          });
+        return () => {
+          cancelled = true;
+        };
+      }, []);
+
+      React.useEffect(() => {
+        if (enabled !== true) return undefined;
         let cancelled = false;
         let timer = null;
 
@@ -167,7 +195,7 @@ window.__ModuleLoader__.load({
           clearInterval(statusTimer);
           if (timer !== null) clearTimeout(timer);
         };
-      }, []);
+      }, [enabled]);
 
       function pointFromEvent(event) {
         const canvas = canvasRef.current;
@@ -187,6 +215,20 @@ window.__ModuleLoader__.load({
         setError(null);
         try {
           await action();
+        } catch (problem) {
+          setError(problem?.message ?? String(problem));
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      async function toggle(next) {
+        setBusy(true);
+        setError(null);
+        try {
+          const data = await post('/state', { enabled: next });
+          setEnabled(data.enabled !== false);
+          if (!data.enabled) setLast(null);
         } catch (problem) {
           setError(problem?.message ?? String(problem));
         } finally {
@@ -245,7 +287,7 @@ window.__ModuleLoader__.load({
         });
       }
 
-      const connected = status !== null && status.ok !== false;
+      const connected = enabled === true && status !== null && status.ok !== false;
 
       return h(
         'div',
@@ -283,14 +325,37 @@ window.__ModuleLoader__.load({
               {
                 style: {
                   fontSize: 12,
-                  color: connected
-                    ? 'var(--dsw-alias-label-secondary, #aaa)'
-                    : 'var(--dsw-alias-state-error-primary, #e66)',
+                  color:
+                    enabled === true && connected
+                      ? 'var(--dsw-alias-label-secondary, #aaa)'
+                      : 'var(--dsw-alias-label-tertiary, #888)',
                 },
               },
-              connected
-                ? `${t('connected')} · ${status.model ?? ''} ${status.width ?? ''}x${status.height ?? ''}`
-                : t('disconnect'),
+              enabled === false
+                ? t('remoteOff')
+                : connected
+                  ? `${t('connected')} · ${status.model ?? ''} ${status.width ?? ''}x${status.height ?? ''}`
+                  : t('disconnect'),
+            ),
+            h(
+              'label',
+              {
+                style: {
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  fontSize: 12,
+                  cursor: 'pointer',
+                  color: 'var(--dsw-alias-label-secondary, #aaa)',
+                },
+              },
+              h('input', {
+                type: 'checkbox',
+                checked: enabled === true,
+                disabled: busy || enabled === null,
+                onChange: (event) => void toggle(event.target.checked),
+              }),
+              t('remoteAccess'),
             ),
             last !== null
               ? h(
@@ -312,7 +377,7 @@ window.__ModuleLoader__.load({
               'button',
               {
                 type: 'button',
-                disabled: busy,
+                disabled: busy || enabled !== true,
                 onClick: () => reloadRef.current?.(),
                 style: buttonStyle,
               },
@@ -322,7 +387,7 @@ window.__ModuleLoader__.load({
               'button',
               {
                 type: 'button',
-                disabled: busy,
+                disabled: busy || enabled !== true,
                 onClick: () => void run(() => post('/key', { key: 'BACK' })),
                 style: buttonStyle,
               },
@@ -332,7 +397,7 @@ window.__ModuleLoader__.load({
               'button',
               {
                 type: 'button',
-                disabled: busy,
+                disabled: busy || enabled !== true,
                 onClick: () => void run(() => post('/key', { key: 'HOME' })),
                 style: buttonStyle,
               },
@@ -342,7 +407,7 @@ window.__ModuleLoader__.load({
               'button',
               {
                 type: 'button',
-                disabled: busy,
+                disabled: busy || enabled !== true,
                 onClick: () => void run(() => post('/key', { key: 'ENTER' })),
                 style: buttonStyle,
               },
@@ -366,42 +431,58 @@ window.__ModuleLoader__.load({
               `${t('error')}: ${error}`,
             )
           : null,
-        h(
-          'div',
-          {
-            style: {
-              display: 'flex',
-              justifyContent: 'center',
-              border: '1px solid var(--dsw-alias-border-l1, #333)',
-              borderRadius: 12,
-              overflow: 'hidden',
-              background: '#000',
-            },
-          },
-          h('canvas', {
-            ref: canvasRef,
-            width: 1080,
-            height: 2400,
-            onPointerDown,
-            onPointerUp,
-            onPointerCancel,
-            style: {
-              width: 'auto',
-              height: 'auto',
-              maxWidth: '100%',
-              maxHeight: 'calc(100dvh - 190px)',
-              display: 'block',
-              touchAction: 'none',
-              userSelect: 'none',
-              cursor: 'crosshair',
-            },
-          }),
-        ),
+        enabled === true
+          ? h(
+              'div',
+              {
+                style: {
+                  display: 'flex',
+                  justifyContent: 'center',
+                  border: '1px solid var(--dsw-alias-border-l1, #333)',
+                  borderRadius: 12,
+                  overflow: 'hidden',
+                  background: '#000',
+                },
+              },
+              h('canvas', {
+                ref: canvasRef,
+                width: 1080,
+                height: 2400,
+                onPointerDown,
+                onPointerUp,
+                onPointerCancel,
+                style: {
+                  width: 'auto',
+                  height: 'auto',
+                  maxWidth: '100%',
+                  maxHeight: 'calc(100dvh - 190px)',
+                  display: 'block',
+                  touchAction: 'none',
+                  userSelect: 'none',
+                  cursor: 'crosshair',
+                },
+              }),
+            )
+          : h(
+              'div',
+              {
+                style: {
+                  padding: 40,
+                  textAlign: 'center',
+                  border: '1px dashed var(--dsw-alias-border-l1, #333)',
+                  borderRadius: 12,
+                  color: 'var(--dsw-alias-label-secondary, #aaa)',
+                },
+              },
+              h('div', { style: { fontSize: 14, marginBottom: 8 } }, t('remoteOff')),
+              h('div', { style: { fontSize: 12 } }, t('enableToView')),
+            ),
         h(
           'div',
           { style: { display: 'flex', gap: 8, alignItems: 'center' } },
           h('input', {
             value: text,
+            disabled: enabled !== true,
             onChange: (event) => setText(event.target.value),
             onKeyDown: (event) => {
               if (event.key === 'Enter') submitText();
@@ -422,7 +503,7 @@ window.__ModuleLoader__.load({
             'button',
             {
               type: 'button',
-              disabled: busy || text.trim() === '',
+              disabled: busy || enabled !== true || text.trim() === '',
               onClick: submitText,
               style: buttonStyle,
             },

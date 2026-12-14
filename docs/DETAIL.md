@@ -10,6 +10,8 @@ texto e teclas pelo ADB já conectado ao aparelho.
 3. Toque na imagem para tocar no aparelho. Arraste para deslizar.
 4. Use os botões **Voltar**, **Início** e **Enter**, e o campo de texto para
    digitar no aparelho.
+5. O interruptor **Acesso remoto** no cabeçalho pausa a captura e os comandos
+   sem desligar o plugin. O estado fica salvo e sobrevive a reinícios.
 
 ## Limites
 

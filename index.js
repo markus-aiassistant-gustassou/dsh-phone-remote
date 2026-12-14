@@ -16,6 +16,9 @@
  */
 
 import { execFile } from 'node:child_process';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import { promisify } from 'node:util';
 
 const execFileAsync = promisify(execFile);
@@ -39,6 +42,33 @@ const KEYS = new Set([
   'ESCAPE', 'DPAD_UP', 'DPAD_DOWN', 'DPAD_LEFT', 'DPAD_RIGHT',
   'VOLUME_UP', 'VOLUME_DOWN', 'CAMERA', 'SEARCH', 'MOVE_HOME', 'MOVE_END',
 ]);
+
+const DSH_HOME = process.env.DSH_HOME || join(homedir(), '.dsh');
+const DATA_DIR = process.env.PHONE_REMOTE_DATA_DIR || join(DSH_HOME, 'dsh-phone-remote');
+const STATE_FILE = join(DATA_DIR, 'state.json');
+
+/** Lê o interruptor do disco; na ausência do arquivo, começa ligado. */
+function readEnabled() {
+  try {
+    const state = JSON.parse(readFileSync(STATE_FILE, 'utf8'));
+    return state.enabled !== false;
+  } catch {
+    return true;
+  }
+}
+
+/** Grava o interruptor; falha de escrita não derruba o plugin. */
+function writeEnabled(next) {
+  enabled = next;
+  try {
+    mkdirSync(DATA_DIR, { recursive: true });
+    writeFileSync(STATE_FILE, `${JSON.stringify({ enabled: next }, null, 2)}\n`);
+  } catch {
+    /* o estado em memória continua valendo */
+  }
+}
+
+let enabled = readEnabled();
 
 let cached = { serial: '', at: 0 };
 
@@ -153,6 +183,38 @@ export function createRoutes(deps = {}) {
         return fail(res, 404, 'not-found', 'rota desconhecida');
       }
       const path = url.pathname.slice(PREFIX.length) || '/';
+
+      if (path === '/state') {
+        if (req.method === 'GET') {
+          return send(res, 200, { ok: true, enabled });
+        }
+        if (req.method === 'POST') {
+          const body = await readJson(req);
+          if (typeof body.enabled !== 'boolean') {
+            return fail(res, 400, 'bad-state', 'enabled precisa ser booleano');
+          }
+          writeEnabled(body.enabled);
+          return send(res, 200, { ok: true, enabled });
+        }
+        res.setHeader('Allow', 'GET, POST');
+        return fail(res, 405, 'method-not-allowed', 'use GET or POST');
+      }
+
+      if (!enabled) {
+        if (path === '/status') {
+          return send(res, 200, {
+            ok: true,
+            enabled: false,
+            serial: '',
+            model: '',
+            android: '',
+            width: 0,
+            height: 0,
+          });
+        }
+        return fail(res, 423, 'disabled', 'acesso remoto desligado');
+      }
+
       const serial = await getSerial();
 
       if (path === '/status') {
@@ -160,7 +222,7 @@ export function createRoutes(deps = {}) {
           res.setHeader('Allow', 'GET');
           return fail(res, 405, 'method-not-allowed', 'use GET');
         }
-        return send(res, 200, { ok: true, ...(await readStatus(serial)) });
+        return send(res, 200, { ok: true, enabled: true, ...(await readStatus(serial)) });
       }
 
       if (path === '/shot') {
