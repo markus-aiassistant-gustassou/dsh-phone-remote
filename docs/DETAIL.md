@@ -6,7 +6,8 @@ texto e teclas pelo ADB já conectado ao aparelho.
 ## Como usar
 
 1. Abra o painel **Celular** na barra lateral.
-2. A imagem da tela aparece no painel e se atualiza sozinha.
+2. A imagem da tela aparece no painel e se atualiza sozinha, em vídeo ao vivo
+   por H.264 decodificado pelo navegador.
 3. Toque na imagem para tocar no aparelho. Arraste para deslizar.
 4. Use os botões **Voltar**, **Início** e **Enter**, e o campo de texto para
    digitar no aparelho.
@@ -21,3 +22,8 @@ texto e teclas pelo ADB já conectado ao aparelho.
   host usa o primeiro aparelho de `adb devices`.
 - A digitação usa `adb shell input text`, que não cobre todos os caracteres
   especiais e acentos.
+- O vídeo usa 720x1600 a 2,5 Mbps e depende do MediaSource do navegador. Sem
+  esse suporte, o painel volta sozinho para a captura por screenshots.
+- `screenrecord` só manda quadros quando a tela muda. Se a tela ficar parada, o
+  último quadro continua desenhado; a próxima mudança chega em ~0,3 a 0,4 s
+  depois da resposta do comando.

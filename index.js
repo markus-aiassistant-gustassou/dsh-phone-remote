@@ -4,6 +4,7 @@
  * Rotas (prefixo /phone-remote):
  *   GET  /status  → modelo, Android e tamanho da tela
  *   GET  /shot    → PNG da tela atual
+ *   GET  /stream  → vídeo H.264 ao vivo em MP4 fragmentado
  *   POST /tap     → { x, y }
  *   POST /swipe   → { x1, y1, x2, y2, ms }
  *   POST /text    → { text }
@@ -20,6 +21,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
+import { createStreamManager } from './lib/stream.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -170,8 +172,9 @@ function shellSingleQuote(value) {
  */
 export function createRoutes(deps = {}) {
   const logger = deps.logger ?? console;
+  const stream = createStreamManager({ adb: ADB, logger });
 
-  return async function handler(req, res) {
+  const handler = async function handler(req, res) {
     try {
       let url;
       try {
@@ -194,6 +197,7 @@ export function createRoutes(deps = {}) {
             return fail(res, 400, 'bad-state', 'enabled precisa ser booleano');
           }
           writeEnabled(body.enabled);
+          if (!body.enabled) stream.stopAll();
           return send(res, 200, { ok: true, enabled });
         }
         res.setHeader('Allow', 'GET, POST');
@@ -239,6 +243,17 @@ export function createRoutes(deps = {}) {
         res.setHeader('Cache-Control', 'no-store');
         res.setHeader('Content-Length', String(png.length));
         res.end(png);
+        return undefined;
+      }
+
+      if (path === '/stream') {
+        if (req.method !== 'GET') {
+          res.setHeader('Allow', 'GET');
+          return fail(res, 405, 'method-not-allowed', 'use GET');
+        }
+        if (!stream.join(serial, req, res) && !res.headersSent) {
+          return fail(res, 503, 'unavailable', 'fluxo de vídeo indisponível');
+        }
         return undefined;
       }
 
@@ -295,6 +310,8 @@ export function createRoutes(deps = {}) {
       return fail(res, 500, 'internal', error?.message ?? 'falha interna');
     }
   };
+  handler.close = () => stream.dispose();
+  return handler;
 }
 
 /**
@@ -306,6 +323,7 @@ export function apply(ctx) {
   ctx.effect(() => {
     const dispose = ctx.webServer.register({ kind: 'prefix', path: PREFIX, handler });
     return () => {
+      handler.close?.();
       if (typeof dispose === 'function') dispose();
     };
   }, 'phone-remote: rotas');
