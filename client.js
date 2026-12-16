@@ -9,11 +9,21 @@ window.__ModuleLoader__.load({
   id: '@local/dsh-phone-remote',
   factory(require) {
     const React = require('react');
+    const {
+      Button,
+      IconRefreshOutlineRegular,
+      IconSendOutlineRegular,
+      IconSettingsOutlineRegular,
+      Input,
+      Switch,
+      Tooltip,
+    } = require('@deepseek-ai/dsh-client-ui-primitives/client');
     const h = React.createElement;
 
     const NS = 'phone-remote';
     const PANEL_ID = 'phone-remote';
     const PREFIX = 'phone-remote';
+    const PACKAGE_NAME = '@local/dsh-phone-remote';
 
     const en = {
       panel: 'Phone',
@@ -27,14 +37,39 @@ window.__ModuleLoader__.load({
       send: 'Send text',
       typeHere: 'Type here and send to the phone',
       secure: 'This screen blocks capture',
-      tapSent: 'Tap sent',
+      tapSent: 'Tap sent: {coords}',
       remoteAccess: 'Remote access',
       remoteOff: 'Remote access is off',
       enableToView: 'Turn on remote access to view and control the device.',
       error: 'Error',
+      errorWithMessage: 'Error: {message}',
+      openSettings: 'Open settings',
+      settingsUnavailable: 'Settings are unavailable in this view.',
+      settingsTitle: 'Settings',
+      settingsDescription: 'Control whether the Phone remote panel can mirror and control the device.',
+      remoteAccessHint: 'When off, the panel pauses capture and does not send taps, swipes, text, or keys to the device.',
+      loading: 'Loading…',
+      retry: 'Try again',
+      screenLabel: 'Device screen',
+      screenSize: '{width}×{height}',
+      deviceWithModel: '{connected} · {model} · {size}',
+      deviceWithoutModel: '{connected} · {size}',
+      httpError: 'HTTP {status}',
+      errVideoElement: 'The video element is missing.',
+      errVideoUnsupported: 'Video playback is not supported in this browser.',
+      errCancelled: 'The operation was cancelled.',
+      errVideoDecode: 'Could not decode the video.',
+      errInitSegment: 'The initial video segment is invalid.',
+      errNoStreamResponse: 'No response from the video stream.',
+      errStreamEndedBeforeHeader: 'The stream ended before sending its header.',
+      errStreamHeaderInvalid: 'The stream header is invalid.',
+      errNoFirstFrame: 'No video frame arrived.',
+      errVideoConnectionClosed: 'The video connection closed.',
+      settingsLoadFailed: 'Could not load the remote access setting.',
+      settingsSaveFailed: 'Could not save the remote access setting.',
     };
 
-    const ptBR = {
+    const pt = {
       panel: 'Celular',
       title: 'Moto G52',
       connected: 'Conectado',
@@ -46,11 +81,124 @@ window.__ModuleLoader__.load({
       send: 'Enviar texto',
       typeHere: 'Digite aqui e envie para o celular',
       secure: 'Esta tela bloqueia captura',
-      tapSent: 'Toque enviado',
+      tapSent: 'Toque enviado: {coords}',
       remoteAccess: 'Acesso remoto',
       remoteOff: 'Acesso remoto desligado',
       enableToView: 'Ligue o acesso remoto para ver e controlar o aparelho.',
       error: 'Erro',
+      errorWithMessage: 'Erro: {message}',
+      openSettings: 'Abrir configurações',
+      settingsUnavailable: 'Não foi possível abrir as configurações nesta tela.',
+      settingsTitle: 'Configurações',
+      settingsDescription: 'Controle se o painel Celular pode espelhar e controlar o aparelho.',
+      remoteAccessHint: 'Quando desligado, o painel pausa a captura e não envia toques, arrastos, texto nem teclas ao aparelho.',
+      loading: 'Carregando…',
+      retry: 'Tentar novamente',
+      screenLabel: 'Tela do aparelho',
+      screenSize: '{width}×{height}',
+      deviceWithModel: '{connected} · {model} · {size}',
+      deviceWithoutModel: '{connected} · {size}',
+      httpError: 'HTTP {status}',
+      errVideoElement: 'O elemento de vídeo está ausente.',
+      errVideoUnsupported: 'Este navegador não suporta a reprodução de vídeo.',
+      errCancelled: 'A operação foi cancelada.',
+      errVideoDecode: 'Não foi possível decodificar o vídeo.',
+      errInitSegment: 'O segmento inicial de vídeo é inválido.',
+      errNoStreamResponse: 'Sem resposta do fluxo de vídeo.',
+      errStreamEndedBeforeHeader: 'O fluxo terminou antes de enviar o cabeçalho.',
+      errStreamHeaderInvalid: 'O cabeçalho do fluxo é inválido.',
+      errNoFirstFrame: 'Nenhum quadro de vídeo chegou.',
+      errVideoConnectionClosed: 'A conexão de vídeo foi encerrada.',
+      settingsLoadFailed: 'Não foi possível carregar a configuração de acesso remoto.',
+      settingsSaveFailed: 'Não foi possível salvar a configuração de acesso remoto.',
+    };
+
+    const es = {
+      panel: 'Teléfono',
+      title: 'Moto G52',
+      connected: 'Conectado',
+      disconnect: 'Dispositivo sin conexión',
+      back: 'Atrás',
+      home: 'Inicio',
+      enter: 'Enter',
+      refresh: 'Actualizar',
+      send: 'Enviar texto',
+      typeHere: 'Escribe aquí y envía al teléfono',
+      secure: 'Esta pantalla bloquea la captura',
+      tapSent: 'Toque enviado: {coords}',
+      remoteAccess: 'Acceso remoto',
+      remoteOff: 'Acceso remoto desactivado',
+      enableToView: 'Activa el acceso remoto para ver y controlar el dispositivo.',
+      error: 'Error',
+      errorWithMessage: 'Error: {message}',
+      openSettings: 'Abrir configuración',
+      settingsUnavailable: 'La configuración no está disponible en esta vista.',
+      settingsTitle: 'Configuración',
+      settingsDescription: 'Controla si el panel Teléfono puede reflejar y controlar el dispositivo.',
+      remoteAccessHint: 'Cuando está desactivado, el panel pausa la captura y no envía toques, deslizamientos, texto ni teclas al dispositivo.',
+      loading: 'Cargando…',
+      retry: 'Reintentar',
+      screenLabel: 'Pantalla del dispositivo',
+      screenSize: '{width}×{height}',
+      deviceWithModel: '{connected} · {model} · {size}',
+      deviceWithoutModel: '{connected} · {size}',
+      httpError: 'HTTP {status}',
+      errVideoElement: 'Falta el elemento de vídeo.',
+      errVideoUnsupported: 'Este navegador no admite la reproducción de vídeo.',
+      errCancelled: 'La operación se canceló.',
+      errVideoDecode: 'No se pudo decodificar el vídeo.',
+      errInitSegment: 'El segmento de vídeo inicial no es válido.',
+      errNoStreamResponse: 'No hay respuesta del flujo de vídeo.',
+      errStreamEndedBeforeHeader: 'El flujo terminó antes de enviar su encabezado.',
+      errStreamHeaderInvalid: 'El encabezado del flujo no es válido.',
+      errNoFirstFrame: 'No llegó ningún fotograma de vídeo.',
+      errVideoConnectionClosed: 'La conexión de vídeo se cerró.',
+      settingsLoadFailed: 'No se pudo cargar la configuración de acceso remoto.',
+      settingsSaveFailed: 'No se pudo guardar la configuración de acceso remoto.',
+    };
+
+    const zh = {
+      panel: '手机',
+      title: 'Moto G52',
+      connected: '已连接',
+      disconnect: '设备未连接',
+      back: '返回',
+      home: '主页',
+      enter: '回车',
+      refresh: '刷新',
+      send: '发送文本',
+      typeHere: '在此输入并发送到手机',
+      secure: '此屏幕禁止截屏',
+      tapSent: '已发送点击：{coords}',
+      remoteAccess: '远程访问',
+      remoteOff: '远程访问已关闭',
+      enableToView: '开启远程访问以查看和控制设备。',
+      error: '错误',
+      errorWithMessage: '错误：{message}',
+      openSettings: '打开设置',
+      settingsUnavailable: '当前视图无法打开设置。',
+      settingsTitle: '设置',
+      settingsDescription: '控制“手机远程”面板是否可以镜像和控制设备。',
+      remoteAccessHint: '关闭时，面板会暂停画面捕获，也不会向设备发送点击、滑动、文本或按键。',
+      loading: '正在加载…',
+      retry: '重试',
+      screenLabel: '设备屏幕',
+      screenSize: '{width}×{height}',
+      deviceWithModel: '{connected} · {model} · {size}',
+      deviceWithoutModel: '{connected} · {size}',
+      httpError: 'HTTP {status}',
+      errVideoElement: '缺少视频元素。',
+      errVideoUnsupported: '此浏览器不支持视频播放。',
+      errCancelled: '操作已取消。',
+      errVideoDecode: '无法解码视频。',
+      errInitSegment: '初始视频片段无效。',
+      errNoStreamResponse: '视频流没有响应。',
+      errStreamEndedBeforeHeader: '视频流在发送头部前结束。',
+      errStreamHeaderInvalid: '视频流头部无效。',
+      errNoFirstFrame: '未收到任何视频帧。',
+      errVideoConnectionClosed: '视频连接已关闭。',
+      settingsLoadFailed: '无法加载远程访问设置。',
+      settingsSaveFailed: '无法保存远程访问设置。',
     };
 
     function endpoint(path) {
@@ -71,9 +219,76 @@ window.__ModuleLoader__.load({
         payload = undefined;
       }
       if (!response.ok) {
-        throw new Error(payload?.error?.message ?? `HTTP ${response.status}`);
+        throw responseError(payload, response.status);
       }
       return payload;
+    }
+
+    function responseError(payload, status) {
+      const message =
+        payload !== null &&
+        typeof payload === 'object' &&
+        payload.error !== null &&
+        typeof payload.error === 'object' &&
+        typeof payload.error.message === 'string' &&
+        payload.error.message !== ''
+          ? payload.error.message
+          : '';
+      return message !== '' ? new Error(message) : uiError('httpError', { status });
+    }
+
+    function uiError(key, params) {
+      const error = new Error(key);
+      error.uiKey = key;
+      if (params !== undefined) error.params = params;
+      return error;
+    }
+
+    function problemText(problem, t) {
+      if (problem !== null && typeof problem === 'object') {
+        if (typeof problem.uiKey === 'string') return t(problem.uiKey, problem.params);
+        if (typeof problem.message === 'string') return problem.message;
+      }
+      return String(problem);
+    }
+
+    // Adaptado de assets/open-plugin-settings.js do standard dsh-plugin-standards:
+    // o lazy-CJS não importa ESM direto, então o auxiliar vive dentro do factory.
+    function openPluginSettings(ctx, packageName, options = {}) {
+      try {
+        const navigation =
+          ctx && typeof ctx.get === 'function' ? ctx.get('pluginNavigation') : undefined;
+        if (
+          navigation === undefined ||
+          navigation === null ||
+          typeof navigation.openBundle !== 'function'
+        ) {
+          return false;
+        }
+        const result = navigation.openBundle(packageName);
+        if (result === false) return false;
+        const documentRef =
+          options.document ?? (typeof document === 'undefined' ? undefined : document);
+        const timeoutMs = Number.isFinite(options.timeoutMs) ? options.timeoutMs : 3000;
+        scrollToSettings(documentRef, timeoutMs);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function scrollToSettings(documentRef, timeoutMs) {
+      if (documentRef === undefined || documentRef === null) return;
+      const started = Date.now();
+      const step = () => {
+        const element = documentRef.querySelector('[data-plugin-settings]');
+        if (element !== null) {
+          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+        if (Date.now() - started < timeoutMs) setTimeout(step, 150);
+      };
+      setTimeout(step, 200);
     }
 
     function clamp(value, min, max) {
@@ -113,6 +328,7 @@ window.__ModuleLoader__.load({
       const [text, setText] = React.useState('');
       const [busy, setBusy] = React.useState(false);
       const [enabled, setEnabled] = React.useState(null);
+      const [settingsUnavailable, setSettingsUnavailable] = React.useState(false);
 
       React.useEffect(() => {
         let cancelled = false;
@@ -146,12 +362,12 @@ window.__ModuleLoader__.load({
               headers: { accept: 'application/json' },
             });
             const data = await response.json().catch(() => undefined);
-            if (!response.ok) throw new Error(data?.error?.message ?? `HTTP ${response.status}`);
+            if (!response.ok) throw responseError(data, response.status);
             if (cancelled) return;
             setStatus(data);
             size.current = { w: data.width || 1080, h: data.height || 2400 };
           } catch (problem) {
-            if (!cancelled) setError(problem?.message ?? String(problem));
+            if (!cancelled) setError(problem);
           }
         }
 
@@ -386,9 +602,9 @@ window.__ModuleLoader__.load({
 
         async function setupMediaSource(attempt, meta) {
           const video = attempt.video;
-          if (!video) throw new Error('elemento de vídeo ausente');
+          if (!video) throw uiError('errVideoElement');
           if (!window.MediaSource || !window.MediaSource.isTypeSupported(meta.mime)) {
-            throw new Error('vídeo não suportado neste navegador');
+            throw uiError('errVideoUnsupported');
           }
           video.muted = true;
           const mediaSource = new MediaSource();
@@ -410,7 +626,7 @@ window.__ModuleLoader__.load({
             const onAbort = () => {
               mediaSource.removeEventListener('sourceopen', onOpen);
               attempt.controller.signal.removeEventListener('abort', onAbort);
-              reject(new Error('cancelado'));
+              reject(uiError('errCancelled'));
             };
             mediaSource.addEventListener('sourceopen', onOpen, { once: true });
             if (attempt.controller.signal.aborted) onAbort();
@@ -421,7 +637,7 @@ window.__ModuleLoader__.load({
           attempt.sourceBuffer = sourceBuffer;
           attempt.onUpdateEnd = () => handleUpdateEnd(attempt);
           sourceBuffer.addEventListener('updateend', attempt.onUpdateEnd);
-          attempt.onSourceError = () => failAttempt(attempt, new Error('falha ao decodificar o vídeo'));
+          attempt.onSourceError = () => failAttempt(attempt, uiError('errVideoDecode'));
           sourceBuffer.addEventListener('error', attempt.onSourceError);
           startDrawing(attempt);
           let initBytes;
@@ -430,7 +646,7 @@ window.__ModuleLoader__.load({
             initBytes = new Uint8Array(binary.length);
             for (let i = 0; i < binary.length; i += 1) initBytes[i] = binary.charCodeAt(i);
           } catch {
-            throw new Error('segmento inicial inválido');
+            throw uiError('errInitSegment');
           }
           enqueueAppend(attempt, initBytes);
           const played = video.play();
@@ -463,7 +679,7 @@ window.__ModuleLoader__.load({
           attempt.controller.signal.addEventListener('abort', () => {
             attempt.closed = true;
           });
-          armAttemptTimeout(attempt, 4000, 'sem resposta do fluxo');
+          armAttemptTimeout(attempt, 4000, uiError('errNoStreamResponse'));
 
           (async () => {
             let reader = null;
@@ -475,14 +691,13 @@ window.__ModuleLoader__.load({
                 signal: attempt.controller.signal,
               });
               if (!response.ok || !response.body) {
-                let message = `HTTP ${response.status}`;
+                let payload;
                 try {
-                  const info = await response.json();
-                  message = info?.error?.message ?? message;
+                  payload = await response.json();
                 } catch {
                   /* corpo não JSON */
                 }
-                throw new Error(message);
+                throw responseError(payload, response.status);
               }
               reader = response.body.getReader();
               let pending = new Uint8Array(0);
@@ -511,28 +726,28 @@ window.__ModuleLoader__.load({
               };
               const header = await nextMessage();
               if (attempt.closed || cancelled) return;
-              if (!header) throw new Error('fluxo encerrado antes do cabeçalho');
+              if (!header) throw uiError('errStreamEndedBeforeHeader');
               if (attempt.timeoutTimer) {
                 clearTimeout(attempt.timeoutTimer);
                 attempt.timeoutTimer = null;
               }
               const meta = JSON.parse(new TextDecoder().decode(header));
               if (!meta || typeof meta.mime !== 'string' || typeof meta.init !== 'string') {
-                throw new Error('cabeçalho do fluxo inválido');
+                throw uiError('errStreamHeaderInvalid');
               }
               await setupMediaSource(attempt, meta);
               if (attempt.closed || cancelled) return;
-              armAttemptTimeout(attempt, 5000, 'sem primeiro quadro de vídeo');
+              armAttemptTimeout(attempt, 5000, uiError('errNoFirstFrame'));
               while (!attempt.closed && !cancelled) {
                 const fragment = await nextMessage();
                 if (attempt.closed || cancelled) return;
-                if (!fragment) throw new Error('conexão de vídeo encerrada');
+                if (!fragment) throw uiError('errVideoConnectionClosed');
                 enqueueAppend(attempt, fragment);
               }
             } catch (problem) {
               if (attempt.closed || cancelled) return;
               cleanupAttempt(attempt);
-              scheduleStreamRetry(problem?.message ?? String(problem));
+              scheduleStreamRetry(problem);
             } finally {
               try {
                 reader?.releaseLock?.();
@@ -601,7 +816,7 @@ window.__ModuleLoader__.load({
             };
             image.onerror = () => {
               if (cancelled || !usingScreenshot || token !== shotToken) return;
-              setError(t('secure'));
+              setError(uiError('secure'));
               scheduleNext(200);
             };
             image.src = url;
@@ -673,7 +888,7 @@ window.__ModuleLoader__.load({
         try {
           await action();
         } catch (problem) {
-          setError(problem?.message ?? String(problem));
+          setError(problem);
         } finally {
           setBusy(false);
         }
@@ -687,7 +902,7 @@ window.__ModuleLoader__.load({
           setEnabled(data.enabled !== false);
           if (!data.enabled) setLast(null);
         } catch (problem) {
-          setError(problem?.message ?? String(problem));
+          setError(problem);
         } finally {
           setBusy(false);
         }
@@ -746,6 +961,31 @@ window.__ModuleLoader__.load({
 
       const connected = enabled === true && status !== null && status.ok !== false;
 
+      const screenSize = t('screenSize', {
+        width: status?.width ?? '',
+        height: status?.height ?? '',
+      });
+      const deviceStatus =
+        enabled === false
+          ? t('remoteOff')
+          : connected
+            ? status.model
+              ? t('deviceWithModel', {
+                  connected: t('connected'),
+                  model: status.model,
+                  size: screenSize,
+                })
+              : t('deviceWithoutModel', { connected: t('connected'), size: screenSize })
+            : t('disconnect');
+
+      function handleOpenSettings() {
+        if (props.openSettings()) {
+          setSettingsUnavailable(false);
+          return;
+        }
+        setSettingsUnavailable(true);
+      }
+
       return h(
         'div',
         {
@@ -757,16 +997,18 @@ window.__ModuleLoader__.load({
             padding: 16,
             boxSizing: 'border-box',
             overflow: 'auto',
-            background: 'var(--dsw-alias-bg-base, #111)',
-            color: 'var(--dsw-alias-label-primary, #eee)',
+            background: 'var(--dsw-alias-bg-base)',
+            color: 'var(--dsw-alias-label-primary)',
           },
+          'data-phone-remote-panel': true,
         },
+        h('style', null, PANEL_CSS),
         h(
-          'div',
+          'header',
           {
             style: {
               display: 'flex',
-              alignItems: 'center',
+              alignItems: 'flex-start',
               justifyContent: 'space-between',
               gap: 12,
               flexWrap: 'wrap',
@@ -774,9 +1016,20 @@ window.__ModuleLoader__.load({
           },
           h(
             'div',
-            { style: { display: 'flex', alignItems: 'center', gap: 8 } },
-            h(PhoneIcon),
-            h('strong', { style: { fontSize: 16 } }, t('title')),
+            { style: { display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 } },
+            h(
+              'div',
+              { style: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' } },
+              h(PhoneIcon),
+              h('h1', { style: { margin: 0, fontSize: 16, fontWeight: 600 } }, t('title')),
+              last !== null
+                ? h(
+                    'span',
+                    { style: { fontSize: 11, color: 'var(--dsw-alias-label-tertiary)' } },
+                    t('tapSent', { coords: last }),
+                  )
+                : null,
+            ),
             h(
               'span',
               {
@@ -784,89 +1037,100 @@ window.__ModuleLoader__.load({
                   fontSize: 12,
                   color:
                     enabled === true && connected
-                      ? 'var(--dsw-alias-label-secondary, #aaa)'
-                      : 'var(--dsw-alias-label-tertiary, #888)',
+                      ? 'var(--dsw-alias-label-secondary)'
+                      : 'var(--dsw-alias-label-tertiary)',
                 },
               },
-              enabled === false
-                ? t('remoteOff')
-                : connected
-                  ? `${t('connected')} · ${status.model ?? ''} ${status.width ?? ''}x${status.height ?? ''}`
-                  : t('disconnect'),
+              deviceStatus,
             ),
-            h(
-              'label',
-              {
-                style: {
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  fontSize: 12,
-                  cursor: 'pointer',
-                  color: 'var(--dsw-alias-label-secondary, #aaa)',
-                },
-              },
-              h('input', {
-                type: 'checkbox',
-                checked: enabled === true,
-                disabled: busy || enabled === null,
-                onChange: (event) => void toggle(event.target.checked),
-              }),
-              t('remoteAccess'),
-            ),
-            last !== null
-              ? h(
-                  'span',
-                  {
-                    style: {
-                      fontSize: 11,
-                      color: 'var(--dsw-alias-label-tertiary, #888)',
-                    },
-                  },
-                  `${t('tapSent')}: ${last}`,
-                )
-              : null,
           ),
           h(
             'div',
-            { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
+            { style: { display: 'flex', alignItems: 'center', gap: 8 } },
             h(
-              'button',
+              Button,
               {
-                type: 'button',
+                variant: 'outline',
+                size: 'sm',
+                icon: h(IconRefreshOutlineRegular, { size: 14 }),
                 disabled: busy || enabled !== true,
                 onClick: () => reloadRef.current?.(),
-                style: buttonStyle,
               },
               t('refresh'),
             ),
             h(
-              'button',
+              Tooltip,
+              { label: t('openSettings'), side: 'bottom' },
+              h(Button, {
+                variant: 'outline',
+                size: 'sm',
+                'aria-label': t('openSettings'),
+                'data-plugin-settings-shortcut': true,
+                icon: h(IconSettingsOutlineRegular, { size: 16 }),
+                onClick: handleOpenSettings,
+              }),
+            ),
+          ),
+        ),
+        settingsUnavailable
+          ? h('div', { role: 'status', style: panelNoticeStyle }, t('settingsUnavailable'))
+          : null,
+        h(
+          'div',
+          {
+            style: {
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 8,
+              flexWrap: 'wrap',
+            },
+          },
+          h(
+            'div',
+            { style: { display: 'flex', alignItems: 'center', gap: 8 } },
+            h(
+              'span',
+              { style: { fontSize: 12, color: 'var(--dsw-alias-label-secondary)' } },
+              t('remoteAccess'),
+            ),
+            h(Switch, {
+              checked: enabled === true,
+              disabled: busy || enabled === null,
+              label: t('remoteAccess'),
+              onChange: (next) => void toggle(next),
+            }),
+          ),
+          h(
+            'div',
+            { style: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' } },
+            h(
+              Button,
               {
-                type: 'button',
+                variant: 'outline',
+                size: 'sm',
                 disabled: busy || enabled !== true,
                 onClick: () => void run(() => post('/key', { key: 'BACK' })),
-                style: buttonStyle,
               },
               t('back'),
             ),
             h(
-              'button',
+              Button,
               {
-                type: 'button',
+                variant: 'outline',
+                size: 'sm',
                 disabled: busy || enabled !== true,
                 onClick: () => void run(() => post('/key', { key: 'HOME' })),
-                style: buttonStyle,
               },
               t('home'),
             ),
             h(
-              'button',
+              Button,
               {
-                type: 'button',
+                variant: 'outline',
+                size: 'sm',
                 disabled: busy || enabled !== true,
                 onClick: () => void run(() => post('/key', { key: 'ENTER' })),
-                style: buttonStyle,
               },
               t('enter'),
             ),
@@ -875,17 +1139,8 @@ window.__ModuleLoader__.load({
         error !== null
           ? h(
               'div',
-              {
-                role: 'status',
-                style: {
-                  padding: '8px 10px',
-                  borderRadius: 8,
-                  border: '1px solid var(--dsw-alias-state-error-primary, #e66)',
-                  color: 'var(--dsw-alias-state-error-primary, #e66)',
-                  fontSize: 12,
-                },
-              },
-              `${t('error')}: ${error}`,
+              { role: 'status', style: panelErrorStyle },
+              t('errorWithMessage', { message: problemText(error, t) }),
             )
           : null,
         enabled === true
@@ -896,16 +1151,17 @@ window.__ModuleLoader__.load({
                   display: 'flex',
                   justifyContent: 'center',
                   position: 'relative',
-                  border: '1px solid var(--dsw-alias-border-l1, #333)',
-                  borderRadius: 12,
+                  border: '1px solid var(--dsw-alias-border-l1)',
+                  borderRadius: 'var(--dsw-radius-lg)',
                   overflow: 'hidden',
-                  background: '#000',
+                  background: 'var(--dsw-alias-bg-base)',
                 },
               },
               h('canvas', {
                 ref: canvasRef,
                 width: 1080,
                 height: 2400,
+                'aria-label': t('screenLabel'),
                 onPointerDown,
                 onPointerUp,
                 onPointerCancel,
@@ -945,18 +1201,24 @@ window.__ModuleLoader__.load({
                 style: {
                   padding: 40,
                   textAlign: 'center',
-                  border: '1px dashed var(--dsw-alias-border-l1, #333)',
-                  borderRadius: 12,
-                  color: 'var(--dsw-alias-label-secondary, #aaa)',
+                  border: '1px dashed var(--dsw-alias-border-l1)',
+                  borderRadius: 'var(--dsw-radius-lg)',
+                  color: 'var(--dsw-alias-label-secondary)',
                 },
               },
-              h('div', { style: { fontSize: 14, marginBottom: 8 } }, t('remoteOff')),
-              h('div', { style: { fontSize: 12 } }, t('enableToView')),
+              enabled === null
+                ? h('div', { style: { fontSize: 14 } }, t('loading'))
+                : h(
+                    React.Fragment,
+                    null,
+                    h('div', { style: { fontSize: 14, marginBottom: 8 } }, t('remoteOff')),
+                    h('div', { style: { fontSize: 12 } }, t('enableToView')),
+                  ),
             ),
         h(
           'div',
           { style: { display: 'flex', gap: 8, alignItems: 'center' } },
-          h('input', {
+          h(Input, {
             value: text,
             disabled: enabled !== true,
             onChange: (event) => setText(event.target.value),
@@ -964,24 +1226,17 @@ window.__ModuleLoader__.load({
               if (event.key === 'Enter') submitText();
             },
             placeholder: t('typeHere'),
-            style: {
-              flex: 1,
-              minWidth: 0,
-              padding: '8px 10px',
-              borderRadius: 8,
-              border: '1px solid var(--dsw-alias-border-l1, #333)',
-              background: 'var(--dsw-alias-bg-layer-1, #1b1b1b)',
-              color: 'var(--dsw-alias-label-primary, #eee)',
-              fontSize: 13,
-            },
+            'aria-label': t('typeHere'),
+            className: 'phone-remote-text-input',
           }),
           h(
-            'button',
+            Button,
             {
-              type: 'button',
+              variant: 'primary',
+              size: 'sm',
+              icon: h(IconSendOutlineRegular, { size: 14 }),
               disabled: busy || enabled !== true || text.trim() === '',
               onClick: submitText,
-              style: buttonStyle,
             },
             t('send'),
           ),
@@ -989,21 +1244,179 @@ window.__ModuleLoader__.load({
       );
     }
 
-    const buttonStyle = {
-      padding: '7px 11px',
-      borderRadius: 8,
-      border: '1px solid var(--dsw-alias-border-l1, #333)',
-      background: 'var(--dsw-alias-bg-layer-1, #1b1b1b)',
-      color: 'var(--dsw-alias-label-primary, #eee)',
-      cursor: 'pointer',
+    const PANEL_CSS =
+      '.phone-remote-text-input { flex: 1; width: 100%; min-width: 0; box-sizing: border-box; }';
+    const panelErrorStyle = {
+      padding: '8px 10px',
+      borderRadius: 'var(--dsw-radius-md)',
+      border: '1px solid var(--dsw-alias-state-error-primary)',
+      color: 'var(--dsw-alias-state-error-primary)',
       fontSize: 12,
     };
+    const panelNoticeStyle = {
+      padding: '8px 10px',
+      borderRadius: 'var(--dsw-radius-md)',
+      border: '1px solid var(--dsw-alias-border-l1)',
+      color: 'var(--dsw-alias-state-warn-label)',
+      fontSize: 12,
+    };
+    const settingsRootStyle = {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 16,
+      padding: 16,
+      border: '0.5px solid var(--dsw-alias-settings-card-stroke)',
+      borderRadius: 'var(--dsw-radius-lg)',
+      background: 'var(--dsw-alias-settings-card-fill)',
+    };
+    const settingsSectionStyle = {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 10,
+      maxWidth: 640,
+    };
+    const settingsTitleStyle = {
+      margin: 0,
+      fontSize: 14,
+      fontWeight: 500,
+      lineHeight: '20px',
+      color: 'var(--dsw-alias-label-primary)',
+    };
+    const settingsDescriptionStyle = {
+      margin: 0,
+      fontSize: 13,
+      lineHeight: 1.5,
+      color: 'var(--dsw-alias-label-secondary)',
+    };
+    const settingsFieldStyle = {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 6,
+      marginTop: 4,
+    };
+    const settingsLabelStyle = {
+      fontSize: 13,
+      fontWeight: 500,
+      color: 'var(--dsw-alias-label-primary)',
+    };
+    const settingsHelperStyle = {
+      margin: 0,
+      fontSize: 12.5,
+      lineHeight: 1.5,
+      color: 'var(--dsw-alias-label-tertiary)',
+    };
+    const settingsErrorStyle = {
+      margin: 0,
+      fontSize: 12.5,
+      lineHeight: 1.5,
+      color: 'var(--dsw-alias-state-error-primary)',
+    };
+
+    function PluginSettings(props) {
+      const t = props.t;
+      const [enabled, setEnabled] = React.useState(null);
+      const [busy, setBusy] = React.useState(false);
+      const [error, setError] = React.useState(null);
+      const [attempt, setAttempt] = React.useState(0);
+
+      React.useEffect(() => {
+        let cancelled = false;
+        setError(null);
+        fetch(endpoint('/state'), {
+          credentials: 'same-origin',
+          headers: { accept: 'application/json' },
+        })
+          .then(async (response) => {
+            const data = await response.json().catch(() => undefined);
+            if (!response.ok) throw responseError(data, response.status);
+            if (!data || typeof data.enabled !== 'boolean') {
+              throw uiError('settingsLoadFailed');
+            }
+            return data.enabled;
+          })
+          .then((value) => {
+            if (!cancelled) setEnabled(value);
+          })
+          .catch(() => {
+            if (!cancelled) setError(uiError('settingsLoadFailed'));
+          });
+        return () => {
+          cancelled = true;
+        };
+      }, [attempt]);
+
+      async function toggle(next) {
+        setBusy(true);
+        setError(null);
+        try {
+          const data = await post('/state', { enabled: next });
+          setEnabled(data?.enabled !== false);
+        } catch {
+          setError(uiError('settingsSaveFailed'));
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      const hintId = 'phone-remote-settings-hint';
+      return h(
+        'div',
+        { style: settingsRootStyle, 'data-plugin-settings': true },
+        h(
+          'section',
+          { style: settingsSectionStyle, 'aria-labelledby': 'phone-remote-settings-title' },
+          h(
+            'h2',
+            { id: 'phone-remote-settings-title', style: settingsTitleStyle },
+            t('settingsTitle'),
+          ),
+          h('p', { style: settingsDescriptionStyle }, t('settingsDescription')),
+          enabled === null && error === null
+            ? h('p', { role: 'status', style: settingsHelperStyle }, t('loading'))
+            : enabled === null
+              ? h(
+                  'div',
+                  { style: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' } },
+                  h('span', { role: 'alert', style: settingsErrorStyle }, t('settingsLoadFailed')),
+                  h(
+                    Button,
+                    {
+                      variant: 'outline',
+                      size: 'sm',
+                      onClick: () => setAttempt((current) => current + 1),
+                    },
+                    t('retry'),
+                  ),
+                )
+              : h(
+                  'div',
+                  { style: settingsFieldStyle },
+                  h('span', { style: settingsLabelStyle }, t('remoteAccess')),
+                  h(
+                    'div',
+                    { style: { display: 'flex', justifyContent: 'flex-start' } },
+                    h(Switch, {
+                      checked: enabled === true,
+                      disabled: busy,
+                      label: t('remoteAccess'),
+                      describedBy: hintId,
+                      onChange: (next) => void toggle(next),
+                    }),
+                  ),
+                  h('span', { id: hintId, style: settingsHelperStyle }, t('remoteAccessHint')),
+                  error !== null
+                    ? h('p', { role: 'alert', style: settingsErrorStyle }, t('settingsSaveFailed'))
+                    : null,
+                ),
+        ),
+      );
+    }
 
     function apply(ctx) {
       const t = ctx.locale.bind(NS);
       ctx.effect(
-        () => ctx.locale.register(NS, { en, 'pt-BR': ptBR }),
-        'phone-remote: dicionários',
+        () => ctx.locale.register(NS, { en, pt, es, zh }),
+        'phone-remote: dictionaries',
       );
       ctx.slots.inject('sidebar.panellist', () =>
         ctx.slots.register(
@@ -1023,9 +1436,23 @@ window.__ModuleLoader__.load({
             name: 'main',
             key: PANEL_ID,
             locale: NS,
-            inject: () => ({ t }),
+            inject: () => ({
+              t,
+              openSettings: () => openPluginSettings(ctx, PACKAGE_NAME),
+            }),
           },
           RemotePanel,
+        ),
+      );
+      ctx.slots.inject('plugins.bundle.config', () =>
+        ctx.slots.register(
+          {
+            name: 'plugins.bundle.config',
+            key: PACKAGE_NAME,
+            locale: NS,
+            inject: () => ({ t }),
+          },
+          PluginSettings,
         ),
       );
     }

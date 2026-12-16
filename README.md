@@ -10,7 +10,8 @@ controlá-lo: toque, arrasto, texto, voltar, início e enter.
   em ~0,5 s e as mudanças seguintes em ~0,3 a 0,4 s depois da resposta do
   comando, em rede local (~0,4 a 0,5 s desde o comando).
 - Tem um interruptor **Acesso remoto** que pausa a captura e os comandos sem
-  desligar o plugin.
+  desligar o plugin; o botão de engrenagem no canto superior direito abre a
+  página de configurações do plugin no DSH.
 - Converte um toque na imagem em `adb shell input tap` nas coordenadas nativas.
 - Converte um arrasto em `adb shell input swipe`.
 - Envia texto por `adb shell input text` e teclas por `adb shell input keyevent`.

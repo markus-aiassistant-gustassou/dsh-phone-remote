@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "手机远程",
+    "description": "在 DSH 内镜像 Moto G52 的屏幕，并通过 ADB 进行控制：点击、滑动、输入文本、返回、主页和回车。",
+    "detail": "docs/DETAIL.md"
+  }
+}
